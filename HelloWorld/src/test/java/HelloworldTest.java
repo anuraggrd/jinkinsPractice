@@ -11,7 +11,7 @@ public class HelloworldTest {
 
         String actualMessage = app.getMessage();
 
-        String expectedMessage = "Hello world from Maven and Jenkins pipeline build--";
+        String expectedMessage = "Hello world from Maven and Jenkins pipeline build---";
 
         assertEquals(expectedMessage, actualMessage);
     }

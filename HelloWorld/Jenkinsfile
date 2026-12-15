@@ -19,8 +19,19 @@ pipeline {
                 echo 'Building Maven project'
                 dir('HelloWorld') {
 					sh 'mvn clean package'
-        }
+			}
             }
+			post {
+				success {
+					echo 'Build and Test stage completed successfully!'
+				}
+			failure {
+				echo 'Build and Test stage failed!'
+			}
+			always {
+				echo 'Build and Test stage execution finished.'
+				}
+			}
         }
 
         stage('Archive Artifact') {

@@ -39,7 +39,7 @@ pipeline {
 					steps {
 						echo 'Unit Testing started'
 						sleep 10
-						echo 'Unit Testing completed'
+						echo 'Unit Testing completed!'
 					}
 				}
 		

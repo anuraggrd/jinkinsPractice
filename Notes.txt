@@ -1,0 +1,60 @@
+MSYS_NO_PATHCONV=1 docker run -d --name jenkins --restart unless-stopped -p 8071:8080 --mount type=volume,source=jenkins_home,target=/var/jenkins_home --mount type=bind,source=D:/Education/22.Jenkins,target=/workspace/JavaProject jenkins/jenkins:lts-jdk21
+
+
+docker exec jenkins javac -version
+docker exec jenkins javac -version
+MSYS_NO_PATHCONV=1 docker exec jenkins ls -l /workspace/JavaProject
+
+MSYS_NO_PATHCONV=1 docker exec jenkins sh -c "cd /workspace/JavaProject && javac Helloworld.java && java Helloworld"
+
+
+wsl --shutdown
+
+ngrok http 8071
+
+MSYS_NO_PATHCONV=1 docker exec -u root jenkins bash -c "ln -sf /usr/share/zoneinfo/Asia/Kolkata /etc/localtime && echo Asia/Kolkata > /etc/timezone"
+
+$ MSYS_NO_PATHCONV=1 docker exec jenkins date
+
+#!/bin/bash
+
+echo "========== BUILD STARTED =========="
+
+cd /workspace/JavaProject
+
+echo "Compiling Helloworld.java..."
+
+javac Helloworld.java
+
+if [ $? -ne 0 ]; then
+    echo "Compilation Failed!"
+    exit 1
+fi
+
+echo "Compilation Successful!"
+
+echo "========== RUNNING JAVA =========="
+
+java Helloworld
+
+echo "========== BUILD COMPLETED =========="
+
+
+
+
+
+
+
+========== BUILD STARTED ==========
+
+Compiling Helloworld.java...
+
+Compilation Successful!
+
+========== RUNNING JAVA ==========
+
+Hello World from Jenkins!
+
+========== BUILD COMPLETED ==========
+
+Finished: SUCCESS

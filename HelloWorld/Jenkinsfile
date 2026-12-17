@@ -54,8 +54,13 @@ pipeline {
 			}
         }
 		stage('Parallel Execution') {
-			parallel {
-				stage('Unit Testing') {
+					parallel {
+						stage('Unit Testing') {
+						when {
+				expression {
+					return params.RUN_TESTS == true
+				}
+			}
 					steps {
 						echo 'Unit Testing started'
 						sleep 10

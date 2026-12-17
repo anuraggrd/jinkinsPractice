@@ -33,6 +33,25 @@ pipeline {
 				}
 			}
         }
+		stage('Parallel Execution') {
+			parallel {
+				stage('Unit Testing') {
+					steps {
+						echo 'Unit Testing started'
+						sleep 10
+						echo 'Unit Testing completed'
+					}
+				}
+		
+				stage('Code Quality') {
+					steps {
+						echo 'Code Quality Check started'
+						sleep 10
+						echo 'Code Quality Check completed'
+					}
+				}
+			}
+		}
 
         stage('Archive Artifact') {
             steps {

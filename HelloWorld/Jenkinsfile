@@ -4,8 +4,28 @@ pipeline {
     tools {
         maven 'Maven-3.9.9'
     }
+	parameters {
+        choice(
+            name: 'ENVIRONMENT',
+            choices: ['DEV', 'QA', 'UAT', 'PROD'],
+            description: 'Select deployment environment'
+        )
+
+        booleanParam(
+            name: 'RUN_TESTS',
+            defaultValue: true,
+            description: 'Should tests execute?'
+        )
+    }
 
     stages {
+	
+	stage('Build Info') {
+            steps {
+                echo "Environment: ${params.ENVIRONMENT}"
+                echo "Run Tests: ${params.RUN_TESTS}"
+            }
+        }
 
         stage('Checkout') {
             steps {

@@ -1,6 +1,9 @@
 pipeline {
     agent any
-
+	environment {
+        APP_NAME = 'HelloWorld'
+        APP_VERSION = '1.0.0'
+    }
     tools {
         maven 'Maven-3.9.9'
     }
@@ -32,6 +35,8 @@ pipeline {
 				echo "Build Number: ${env.BUILD_NUMBER}"
 				echo "Workspace: ${env.WORKSPACE}"
 				echo "Build URL: ${env.BUILD_URL}"
+				echo "Application: ${env.APP_NAME}"
+				echo "Version: ${env.APP_VERSION}"
 			}
 		}
 

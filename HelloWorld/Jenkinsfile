@@ -30,6 +30,16 @@ pipeline {
             }
         }
 		stage('Build Information') {
+				environment {
+				APP_NAME = 'HelloWorld-Stage'
+				STAGE_NAME = 'BUILD'
+			}
+
+			steps {
+				echo "Application: ${env.APP_NAME}"
+				echo "Stage: ${env.STAGE_NAME}"
+				echo "Version: ${env.APP_VERSION}"
+			}
 			steps {
 				echo "Job Name: ${env.JOB_NAME}"
 				echo "Build Number: ${env.BUILD_NUMBER}"

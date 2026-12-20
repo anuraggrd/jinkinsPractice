@@ -115,11 +115,18 @@ pipeline {
 			}
 			steps {
 				timeout(time: 5, unit: 'MINUTES') {
-					input message: 'Approve production deployment?',
-						  ok: 'Approve'
+				script {
+					def approver = input(
+						message: 'Approve production deployment?',
+						ok: 'Approve',
+						submitterParameter: 'APPROVER'
+					)
+			
+					echo "Production deployment approved by: ${approver}"
+					}
 				}
 			}
-}
+			}
     }
 
     post {

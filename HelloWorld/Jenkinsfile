@@ -1,5 +1,13 @@
 pipeline {
     agent any
+	options {
+		buildDiscarder(logRotator(
+			daysToKeepStr: '30',
+			numToKeepStr: '10',
+			artifactDaysToKeepStr: '15',
+			artifactNumToKeepStr: '5'
+		))
+	}
 	environment {
         APP_NAME = 'HelloWorld'
         APP_VERSION = '1.0.0'

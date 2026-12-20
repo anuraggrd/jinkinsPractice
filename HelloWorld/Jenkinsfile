@@ -259,6 +259,15 @@ pipeline {
                 }
             }
         }
+		stage('Test Email Notification') {
+    steps {
+        emailext(
+            to: 'anuragkumargupta02@gmail.com',
+            subject: 'Jenkins SMTP Test',
+            body: 'Testing email delivery through Jenkins Email Extension Plugin.'
+        )
+    }
+}
     }
 
     post {

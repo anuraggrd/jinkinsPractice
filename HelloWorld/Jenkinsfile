@@ -75,6 +75,18 @@ pipeline {
 				}
 			}
         }
+		stage('Failure Handling') {
+			steps {
+				script {
+					try {
+						echo 'Executing operation...'
+						error('Something went wrong!')
+					} catch (Exception e) {
+						echo "Error occurred: ${e.getMessage()}"
+					}
+				}
+			}
+		}
 		stage('Parallel Execution') {
 					parallel {
 						stage('Unit Testing') {

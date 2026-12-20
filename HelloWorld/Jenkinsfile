@@ -114,10 +114,12 @@ pipeline {
 				}
 			}
 			steps {
-				input message: 'Approve production deployment?',
-					ok: 'Approve'
+				timeout(time: 5, unit: 'MINUTES') {
+					input message: 'Approve production deployment?',
+						  ok: 'Approve'
+				}
 			}
-		}
+}
     }
 
     post {

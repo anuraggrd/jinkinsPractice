@@ -126,6 +126,26 @@ pipeline {
 				}
 			}
 		}
+		stage('Multiple Credentials') {
+			steps {
+				withCredentials([
+					string(
+						credentialsId: 'my-api-token',
+						variable: 'API_TOKEN'
+					),
+					usernamePassword(
+						credentialsId: 'my-app-credentials',
+						usernameVariable: 'APP_USERNAME',
+						passwordVariable: 'APP_PASSWORD'
+					)
+				]) {
+					echo 'All credentials loaded successfully!'
+					echo "Username: ${APP_USERNAME}"
+					echo "API Token length: ${API_TOKEN.length()}"
+					echo "Password length: ${APP_PASSWORD.length()}"
+				}
+			}
+		}
 
         stage('Archive Artifact') {
             steps {

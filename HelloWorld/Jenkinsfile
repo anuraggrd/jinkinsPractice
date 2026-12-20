@@ -39,14 +39,13 @@ pipeline {
 				echo "Application: ${env.APP_NAME}"
 				echo "Stage: ${env.STAGE_NAME}"
 				echo "Version: ${env.APP_VERSION}"
-			}
-			steps {
+			
+			
 				echo "Job Name: ${env.JOB_NAME}"
 				echo "Build Number: ${env.BUILD_NUMBER}"
 				echo "Workspace: ${env.WORKSPACE}"
 				echo "Build URL: ${env.BUILD_URL}"
-				echo "Application: ${env.APP_NAME}"
-				echo "Version: ${env.APP_VERSION}"
+				
 			}
 		}
 

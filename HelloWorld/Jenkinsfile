@@ -266,7 +266,7 @@ pipeline {
             echo 'Pipeline completed successfully!'
 
             emailext(
-                to: 'YOUR_GMAIL@gmail.com',
+                to: 'anuragkumargupta02@gmail.com',
                 subject: "SUCCESS: ${env.JOB_NAME} - #${env.BUILD_NUMBER}",
                 body: """Your Jenkins build completed successfully.
 
@@ -281,7 +281,7 @@ Build URL: ${env.BUILD_URL}"""
             echo 'Pipeline failed!'
 
             emailext(
-                to: 'YOUR_GMAIL@gmail.com',
+                to: 'anuragkumargupta02@gmail.com',
                 subject: "FAILURE: ${env.JOB_NAME} - #${env.BUILD_NUMBER}",
                 body: """Your Jenkins build failed.
 
@@ -298,7 +298,7 @@ Please check the Jenkins console output for details ."""
             echo 'Pipeline is unstable!'
 
             emailext(
-                to: 'YOUR_GMAIL@gmail.com',
+                to: 'anuragkumargupta02@gmail.com',
                 subject: "UNSTABLE: ${env.JOB_NAME} - #${env.BUILD_NUMBER}",
                 body: """Your Jenkins build is unstable.
 
@@ -312,7 +312,7 @@ Build URL: ${env.BUILD_URL}"""
             echo 'Pipeline was aborted!'
 
             emailext(
-                to: 'YOUR_GMAIL@gmail.com',
+                to: 'anuragkumargupta02@gmail.com',
                 subject: "ABORTED: ${env.JOB_NAME} - #${env.BUILD_NUMBER}",
                 body: """Your Jenkins build was aborted.
 

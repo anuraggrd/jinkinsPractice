@@ -112,6 +112,20 @@ pipeline {
 					}
 				}
 			}
+			stage('Use Username Password Credentials') {
+			steps {
+				withCredentials([
+					usernamePassword(
+						credentialsId: 'my-app-credentials',
+						usernameVariable: 'APP_USERNAME',
+						passwordVariable: 'APP_PASSWORD'
+					)
+				]) {
+					echo "Username: ${APP_USERNAME}"
+					echo "Password length: ${APP_PASSWORD.length()}"
+				}
+			}
+		}
 
         stage('Archive Artifact') {
             steps {

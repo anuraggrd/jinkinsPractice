@@ -97,14 +97,14 @@ pipeline {
 				}
 			}
 		}
-		stage('Retry Failure Example') {
+		/*stage('Retry Failure Example') {
 				steps {
 				retry(3) {
 					echo 'Attempting operation...'
 					error('Temporary service failure!')
 				}
 			}
-		}
+		}*/
 		stage('Timeout Example') {
 			steps {
 				timeout(time: 1, unit: 'MINUTES') {

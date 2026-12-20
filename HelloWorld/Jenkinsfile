@@ -56,26 +56,30 @@ pipeline {
             }
         }
 
-        stage('Build and Test') {
-            steps {
-                echo 'Building Maven project'
-                dir('HelloWorld') {
+		stage('Build and Test') {
+			steps {
+				echo 'Building Maven project'
+		
+				dir('HelloWorld') {
 					sh 'mvn clean package'
+				}
 			}
-            }
+		
 			post {
+				always {
+					junit 'HelloWorld/target/surefire-reports/*.xml'
+				}
+		
 				success {
 					echo 'Build and Test stage completed successfully!'
 				}
-			failure {
-				echo 'Build and Test stage failed!'
-			}
-			always {
-				echo 'Build and Test stage execution finished.'
+		
+				failure {
+					echo 'Build and Test stage failed!'
 				}
 			}
-        }
-		stage('Failure Handling') {
+		}
+		/*stage('Failure Handling') {
 			steps {
 				script {
 					try {
@@ -86,8 +90,8 @@ pipeline {
 					}
 				}
 			}
-		}
-		stage('Catch Error Example') {
+		}*/
+		/*stage('Catch Error Example') {
 			steps {
 				catchError(
 					buildResult: 'SUCCESS',
@@ -96,7 +100,7 @@ pipeline {
 					error('Code quality check failed!')
 				}
 			}
-		}
+		}*/
 		/*stage('Retry Failure Example') {
 				steps {
 				retry(3) {
@@ -105,7 +109,7 @@ pipeline {
 				}
 			}
 		}*/
-		stage('Timeout Example') {
+		/*stage('Timeout Example') {
 			steps {
 				timeout(time: 1, unit: 'MINUTES') {
 					echo 'Starting operation...'
@@ -113,7 +117,7 @@ pipeline {
 					echo 'Operation completed!'
 				}
 			}
-		}
+		}*/
 		stage('Parallel Execution') {
 					parallel {
 						stage('Unit Testing') {

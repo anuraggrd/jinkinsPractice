@@ -105,6 +105,15 @@ pipeline {
 				}
 			}
 		}
+		stage('Timeout Example') {
+			steps {
+				timeout(time: 1, unit: 'MINUTES') {
+					echo 'Starting operation...'
+					sleep 90
+					echo 'Operation completed!'
+				}
+			}
+		}
 		stage('Parallel Execution') {
 					parallel {
 						stage('Unit Testing') {

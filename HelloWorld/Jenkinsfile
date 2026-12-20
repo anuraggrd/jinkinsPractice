@@ -275,6 +275,7 @@ Build Number: ${env.BUILD_NUMBER}
 Environment: ${params.ENVIRONMENT}
 Build URL: ${env.BUILD_URL}"""
             )
+			echo "Sending notification to configured Gmail recipient"
         }
 
         failure {
@@ -292,6 +293,7 @@ Build URL: ${env.BUILD_URL}
 
 Please check the Jenkins console output for details ."""
             )
+			echo "Sending notification to configured Gmail recipient"
         }
 
         unstable {
@@ -306,6 +308,7 @@ Job: ${env.JOB_NAME}
 Build Number: ${env.BUILD_NUMBER}
 Build URL: ${env.BUILD_URL}"""
             )
+			echo "Sending notification to configured Gmail recipient"
         }
 
         aborted {
@@ -320,6 +323,7 @@ Job: ${env.JOB_NAME}
 Build Number: ${env.BUILD_NUMBER}
 Build URL: ${env.BUILD_URL}"""
             )
+			echo "Sending notification to configured Gmail recipient"
         }
 
         always {

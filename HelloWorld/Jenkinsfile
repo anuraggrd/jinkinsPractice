@@ -290,7 +290,7 @@ Build Number: ${env.BUILD_NUMBER}
 Environment: ${params.ENVIRONMENT}
 Build URL: ${env.BUILD_URL}
 
-Please check the Jenkins console output for details."""
+Please check the Jenkins console output for details ."""
             )
         }
 

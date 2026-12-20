@@ -99,6 +99,19 @@ pipeline {
 				}
 			}
 		}
+		stage('Use Jenkins Credentials') {
+				steps {
+					withCredentials([
+						string(
+							credentialsId: 'my-api-token',
+							variable: 'API_TOKEN'
+						)
+					]) {
+						echo 'Credential successfully loaded!'
+						echo "Token length: ${env.API_TOKEN.length()}"
+					}
+				}
+			}
 
         stage('Archive Artifact') {
             steps {
@@ -126,8 +139,9 @@ pipeline {
 					echo "Production deployment approved by: ${approver}"
 					}
 				}
+			  }
 			}
-			}
+			
     }
 
     post {

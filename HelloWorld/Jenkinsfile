@@ -97,11 +97,11 @@ pipeline {
 				}
 			}
 		}
-		stage('Retry Example') {
-			steps {
+		stage('Retry Failure Example') {
+				steps {
 				retry(3) {
-					echo 'Executing operation...'
-					sh 'curl --fail https://httpbin.org/status/200'
+					echo 'Attempting operation...'
+					error('Temporary service failure!')
 				}
 			}
 		}

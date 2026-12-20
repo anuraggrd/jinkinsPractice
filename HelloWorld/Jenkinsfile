@@ -87,6 +87,16 @@ pipeline {
 				}
 			}
 		}
+		stage('Catch Error Example') {
+			steps {
+				catchError(
+					buildResult: 'SUCCESS',
+					stageResult: 'UNSTABLE'
+				) {
+					error('Code quality check failed!')
+				}
+			}
+		}
 		stage('Parallel Execution') {
 					parallel {
 						stage('Unit Testing') {

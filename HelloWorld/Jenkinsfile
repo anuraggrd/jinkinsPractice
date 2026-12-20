@@ -146,6 +146,21 @@ pipeline {
 				}
 			}
 		}
+		stage('Call API Securely') {
+			steps {
+				withCredentials([
+					string(
+						credentialsId: 'my-api-token',
+						variable: 'API_TOKEN'
+					)
+				]) {
+					sh '''
+						curl -H "Authorization: Bearer $API_TOKEN" \
+							https://httpbin.org/bearer
+					'''
+				}
+			}
+		}
 
         stage('Archive Artifact') {
             steps {

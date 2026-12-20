@@ -107,6 +107,17 @@ pipeline {
                                  fingerprint: true
             }
         }
+		stage('Production Approval') {
+			when {
+				expression {
+					params.ENVIRONMENT == 'PROD'
+				}
+			}
+			steps {
+				input message: 'Approve production deployment?',
+					ok: 'Approve'
+			}
+		}
     }
 
     post {

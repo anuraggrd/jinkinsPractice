@@ -236,6 +236,23 @@ pipeline {
                 )
             }
         }
+		stage('Docker Build') {
+			steps {
+				dir('HelloWorld') {
+					echo 'Building Docker image...'
+					sh 'docker build -t hello-world-app:1.0 .'
+				}
+			}
+		}
+		stage('Docker Run') {
+			steps {
+				echo 'Removing previous container if it exists...'
+				sh 'docker rm -f hello-world-container || true'
+		
+				echo 'Starting application container...'
+				sh 'docker run --name hello-world-container hello-world-app:1.0'
+			}
+		}
 
         stage('Production Approval') {
             when {

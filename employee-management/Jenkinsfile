@@ -8,57 +8,80 @@ pipeline {
             steps {
                 dir('employee-management') {
                     echo 'Building Employee Management application...'
-
                     sh 'chmod +x mvnw && ./mvnw clean package -DskipTests'
                 }
             }
         }
-		stage('Docker Build') {
-			steps {
-				dir('employee-management') {
-					echo 'Building Employee Management Docker image...'
-		
-					sh '''
-						docker build -t anuraggrd/employee-management:1.1 .
-					'''
-				}
-			}
-		}
 
-		stage('Docker Push') {
-			steps {
-				withCredentials([
-					usernamePassword(
-						credentialsId: 'dockerhub-credentials',
-						usernameVariable: 'DOCKERHUB_USERNAME',
-						passwordVariable: 'DOCKERHUB_TOKEN'
-					)
-				]) {
-					sh '''
-						set +x
-		
-						export DOCKER_CONFIG=$(mktemp -d)
-						trap 'docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
-		
-						echo "$DOCKERHUB_TOKEN" | docker login \
-							--username "$DOCKERHUB_USERNAME" \
-							--password-stdin
-		
-						docker push anuraggrd/employee-management:1.1
-					'''
-				}
-			}
-		}
+        stage('Docker Build') {
+            steps {
+                dir('employee-management') {
+                    echo 'Building Employee Management Docker image...'
+                    sh 'docker build -t anuraggrd/employee-management:1.1 .'
+                }
+            }
+        }
 
+        stage('Docker Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        export DOCKER_CONFIG=$(mktemp -d)
+                        trap 'docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            --username "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
+                        docker push anuraggrd/employee-management:1.1
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                dir('employee-management') {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'employee-db-credentials',
+                            usernameVariable: 'DB_USERNAME',
+                            passwordVariable: 'DB_PASSWORD'
+                        ),
+                        string(
+                            credentialsId: 'mysql-root-password',
+                            variable: 'MYSQL_ROOT_PASSWORD'
+                        )
+                    ]) {
+                        sh '''
+                            set +x
+
+                            docker pull anuraggrd/employee-management:1.1
+
+                            docker compose up -d --no-build
+
+                            docker compose ps
+                        '''
+                    }
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Application packaged and Docker image pushed successfully!'
+            echo 'Application packaged, Docker image pushed and deployment completed!'
         }
 
         failure {
-            echo 'Build or tests failed. Please check the console output.'
+            echo 'Pipeline failed. Please check the console output.'
         }
     }
 }

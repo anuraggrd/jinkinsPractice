@@ -1,48 +1,26 @@
-pipeline {
-    agent any
-    
-    tools{
-        maven 'Maven-3.9.9'
-    }
-    stages {
-        stage('Checkout') {
-            Steps {
-                echo 'Checking out source code from GitHub'
 
-                git branch: 'main',
-                    url: 'https://github.com/anuraggrd/jinkinsPractice.git'
-            }
-        }
-        stage('Build and Test') {
-            steps {
-                echo 'Building project and executing JUnit tests'
+# Maven build output
+**/target/
 
-                dir('HelloWorld') {
-                    sh 'mvn clean package'
-                }
-            }
-        }
-        stage('Archive Artifact') {
-            steps {
-                echo 'Archiving generated JAR'
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
 
-                archiveArtifacts artifacts: 'HelloWorld/target/*.jar',
-                                 fingerprint: true
-            }
-        }
-    }
-    post {
-        success {
-            echo 'Maven pipeline completed successfully!'
-        }
+# IDE files
+.idea/
+.vscode/
+*.iml
 
-        failure {
-            echo 'Maven pipeline failed!'
-        }
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
 
-        always {
-            echo 'Pipeline execution completed'
-        }
-    }
-        
- }
+# Temporary files and crash dumps
+*.stackdump
+*.tmp
+*.log
+
+# Java compiled files
+*.class

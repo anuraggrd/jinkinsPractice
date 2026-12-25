@@ -1,1 +1,48 @@
-**/target/
+pipeline {
+    agent any
+    
+    tools{
+        maven 'Maven-3.9.9'
+    }
+    stages {
+        stage('Checkout') {
+            Steps {
+                echo 'Checking out source code from GitHub'
+
+                git branch: 'main',
+                    url: 'https://github.com/anuraggrd/jinkinsPractice.git'
+            }
+        }
+        stage('Build and Test') {
+            steps {
+                echo 'Building project and executing JUnit tests'
+
+                dir('HelloWorld') {
+                    sh 'mvn clean package'
+                }
+            }
+        }
+        stage('Archive Artifact') {
+            steps {
+                echo 'Archiving generated JAR'
+
+                archiveArtifacts artifacts: 'HelloWorld/target/*.jar',
+                                 fingerprint: true
+            }
+        }
+    }
+    post {
+        success {
+            echo 'Maven pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Maven pipeline failed!'
+        }
+
+        always {
+            echo 'Pipeline execution completed'
+        }
+    }
+        
+ }

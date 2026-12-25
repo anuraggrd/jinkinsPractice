@@ -1,0 +1,8 @@
+services:
+  hello-world:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hello-world-app:1.0
+    container_name: hello-world-compose
+      

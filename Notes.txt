@@ -16,58 +16,6 @@ MSYS_NO_PATHCONV=1 docker exec -u root jenkins bash -c "ln -sf /usr/share/zonein
 
 $ MSYS_NO_PATHCONV=1 docker exec jenkins date
 
-docker build -t hello-world-app:1.0 .
-docker run --name hello-world-container hello-world-app:1.0
-docker start -a hello-world-container
-Command	Purpose
-docker run	Creates and starts a new container
-docker ps	Lists running containers
-docker ps -a	Lists all containers
-docker start	Starts an existing stopped container
-docker stop	Stops a running container
-docker rm	Deletes a containe
-
-docker stop hello-world-container
-docker start hello-world-container
-docker rm hello-world-container
-docker logs hello-world-container
-Remember this: Image = Blueprint. Container = Instance.
-
-
-Important commands
-Command	Purpose
-docker compose up	Create and start services
-docker compose up -d	Start services in background
-docker compose down	Stop and remove services and networks
-docker compose ps	List Compose services
-docker compose logs	View service logs
-
-
-You want Jenkins to perform these steps automatically:
-1. Fetch the latest source code.
-2. Compile Java code using Maven.
-3. Run JUnit tests.
-4. Create a Docker image.
-5. Start a Docker container using that image.
-6. Deploy the application.
-
-Your Jenkins is running inside a Docker container, while Docker Engine is running through Docker Desktop on Windows.
-Install Docker CLI inside Jenkins
-MSYS_NO_PATHCONV=1 docker exec -u root jenkins apt-get update
-MSYS_NO_PATHCONV=1 docker exec -u root jenkins apt-get install -y docker.io
-MSYS_NO_PATHCONV=1 docker exec jenkins docker --version
-
-docker commit jenkins jenkins-custom:lts-jdk21
-
-
-MSYS_NO_PATHCONV=1 docker run -d \
-  --name jenkins \
-  --restart unless-stopped \
-  -p 8071:8080 \
-  -v jenkins_home:/var/jenkins_home \
-  -v /d/Education/22.Jenkins:/workspace/JavaProject \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  jenkins-custom:lts-jdk21
 
 #!/bin/bash
 
@@ -111,3 +59,160 @@ Hello World from Jenkins!
 ========== BUILD COMPLETED ==========
 
 Finished: SUCCESS
+
+=============================================================================
+docker build -t hello-world-app:1.0 .
+docker run --name hello-world-container hello-world-app:1.0
+docker start -a hello-world-container
+Command	Purpose
+docker run	Creates and starts a new container
+docker ps	Lists running containers
+docker ps -a	Lists all containers
+docker start	Starts an existing stopped container
+docker stop	Stops a running container
+docker rm	Deletes a containe
+
+docker stop hello-world-container
+docker start hello-world-container
+docker rm hello-world-container
+docker logs hello-world-container
+Remember this: Image = Blueprint. Container = Instance.
+
+
+Important commands
+Command	Purpose
+docker compose up	Create and start services
+docker compose up -d	Start services in background
+docker compose down	Stop and remove services and networks
+docker compose ps	List Compose services
+docker compose ps -a	Show Compose containers, including stopped ones
+docker compose logs	View service logs
+docker compose config
+
+
+You want Jenkins to perform these steps automatically:
+1. Fetch the latest source code.
+2. Compile Java code using Maven.
+3. Run JUnit tests.
+4. Create a Docker image.
+5. Start a Docker container using that image.
+6. Deploy the application.
+
+Your Jenkins is running inside a Docker container, while Docker Engine is running through Docker Desktop on Windows.
+Install Docker CLI inside Jenkins
+MSYS_NO_PATHCONV=1 docker exec -u root jenkins apt-get update
+MSYS_NO_PATHCONV=1 docker exec -u root jenkins apt-get install -y docker.io
+MSYS_NO_PATHCONV=1 docker exec jenkins docker --version
+
+docker commit jenkins jenkins-custom:lts-jdk21
+
+
+MSYS_NO_PATHCONV=1 docker run -d \
+  --name jenkins \
+  --restart unless-stopped \
+  -p 8071:8080 \
+  -v jenkins_home:/var/jenkins_home \
+  -v /d/Education/22.Jenkins:/workspace/JavaProject \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  jenkins-custom:lts-jdk21
+
+docker compose up -d
+docker compose ps
+docker volume ls
+docker volume inspect employee-management_mysql_data
+winpty docker exec -it employee-mysql mysql -u appuser -p
+docker network ls
+docker network inspect employee-management_default
+docker exec employee-app getent hosts mysql
+docker compose start app
+
+
+
+ports:
+  - "3306:3306"
+  
+  The first port is the host port; the second is the container port.
+  Q. Why does Spring Boot use mysql:3306 instead of localhost:3306 when running inside Docker?
+  Interview-ready answer
+"Each Docker container has its own network namespace and localhost refers to that particular container. Containers connected to the same user-defined bridge network can communicate using service names through Docker's embedded DNS. We prefer service names over container IPs because IP addresses can change when containers are recreated."
+
+docker compose stop app
+
+Key distinction: stop does not remove a container. down removes the containers and Compose network, but preserves named volumes by default.
+
+docker compose restart app
+docker compose stop app
+
+# Remove a stopped container
+docker rm employee-app
+
+# Remove an image
+docker rmi employee-management:1.0
+
+# List all containers
+docker ps -a
+
+# List images
+docker images
+
+docker image inspect employee-management:1.0
+$ docker tag employee-management:1.0 employee-management:1.1
+
+docker rmi employee-management:1.1
+
+docker tag employee-management:1.0 anuraggrd/employee-management:1.0
+
+docker stats
+
+3. Important Docker commands
+Command	Purpose
+docker stats	Live resource monitoring
+docker stats --no-stream	One-time resource snapshot
+docker logs employee-app	Application logs
+docker logs -f employee-app	Follow live application logs
+docker logs --tail 100 employee-app	Last 100 log lines
+
+docker exec employee-app whoami
+docker exec employee-app id
+
+$ docker inspect employee-app --format '{{range .Config.Env}}{{println .}}{{end}}'
+
+
+==========================END POINTS================================
+
+curl http://localhost:8080/api/employees
+
+Step 1: Create an employee
+Run this command in Git Bash:
+
+curl -i -X POST http://localhost:8080/api/employees \
+  -H "Content-Type: application/json" \
+  -d '{
+    "firstName": "Amit",
+    "lastName": "Verma",
+    "email": "amit.verma@example.com",
+    "department": "IT",
+    "salary": 65000
+  }'
+
+Step 2 :get all employee
+
+curl -i http://localhost:8080/api/employees
+curl -X GET http://localhost:8080/api/employees
+
+
+
+
+
+
+
+Feature	What you'll learn
+Spring Boot REST API	Controllers and services
+Spring Data JPA	Database integration
+MySQL	Database container
+Dockerfile	Package Spring Boot application
+Compose	Manage multiple containers
+Docker networking	App-to-database communication
+Volumes	Persist database data
+Health checks	Database readiness
+Jenkins integration	Automate the complete build

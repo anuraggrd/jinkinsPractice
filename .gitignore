@@ -26,3 +26,4 @@ desktop.ini
 *.class
 
 *.zip
+*[0-9].txt

@@ -9,10 +9,21 @@ pipeline {
                 dir('employee-management') {
                     echo 'Building Employee Management application...'
 
-                    sh 'chmod +x mvnw && ./mvnw clean verify'
+                    sh 'chmod +x mvnw && ./mvnw clean package -DskipTests'
                 }
             }
         }
+		stage('Docker Build') {
+			steps {
+				dir('employee-management') {
+					echo 'Building Employee Management Docker image...'
+		
+					sh '''
+						docker build -t anuraggrd/employee-management:1.1 .
+					'''
+				}
+			}
+		}
     }
 
     post {

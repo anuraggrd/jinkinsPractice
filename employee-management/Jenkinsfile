@@ -77,7 +77,7 @@ pipeline {
 
     post {
         success {
-            echo 'Application packaged, Docker image pushed and deployment completed!'
+            echo 'Application packaged, Docker image pushed and deployment completed!@'
         }
 
         failure {

@@ -24,11 +24,37 @@ pipeline {
 				}
 			}
 		}
+
+		stage('Docker Push') {
+			steps {
+				withCredentials([
+					usernamePassword(
+						credentialsId: 'dockerhub-credentials',
+						usernameVariable: 'DOCKERHUB_USERNAME',
+						passwordVariable: 'DOCKERHUB_TOKEN'
+					)
+				]) {
+					sh '''
+						set +x
+		
+						export DOCKER_CONFIG=$(mktemp -d)
+						trap 'docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+		
+						echo "$DOCKERHUB_TOKEN" | docker login \
+							--username "$DOCKERHUB_USERNAME" \
+							--password-stdin
+		
+						docker push anuraggrd/employee-management:1.1
+					'''
+				}
+			}
+		}
+
     }
 
     post {
         success {
-            echo 'Build and tests completed successfully!'
+            echo 'Application packaged and Docker image pushed successfully!'
         }
 
         failure {

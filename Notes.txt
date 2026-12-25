@@ -16,6 +16,59 @@ MSYS_NO_PATHCONV=1 docker exec -u root jenkins bash -c "ln -sf /usr/share/zonein
 
 $ MSYS_NO_PATHCONV=1 docker exec jenkins date
 
+docker build -t hello-world-app:1.0 .
+docker run --name hello-world-container hello-world-app:1.0
+docker start -a hello-world-container
+Command	Purpose
+docker run	Creates and starts a new container
+docker ps	Lists running containers
+docker ps -a	Lists all containers
+docker start	Starts an existing stopped container
+docker stop	Stops a running container
+docker rm	Deletes a containe
+
+docker stop hello-world-container
+docker start hello-world-container
+docker rm hello-world-container
+docker logs hello-world-container
+Remember this: Image = Blueprint. Container = Instance.
+
+
+Important commands
+Command	Purpose
+docker compose up	Create and start services
+docker compose up -d	Start services in background
+docker compose down	Stop and remove services and networks
+docker compose ps	List Compose services
+docker compose logs	View service logs
+
+
+You want Jenkins to perform these steps automatically:
+1. Fetch the latest source code.
+2. Compile Java code using Maven.
+3. Run JUnit tests.
+4. Create a Docker image.
+5. Start a Docker container using that image.
+6. Deploy the application.
+
+Your Jenkins is running inside a Docker container, while Docker Engine is running through Docker Desktop on Windows.
+Install Docker CLI inside Jenkins
+MSYS_NO_PATHCONV=1 docker exec -u root jenkins apt-get update
+MSYS_NO_PATHCONV=1 docker exec -u root jenkins apt-get install -y docker.io
+MSYS_NO_PATHCONV=1 docker exec jenkins docker --version
+
+docker commit jenkins jenkins-custom:lts-jdk21
+
+
+MSYS_NO_PATHCONV=1 docker run -d \
+  --name jenkins \
+  --restart unless-stopped \
+  -p 8071:8080 \
+  -v jenkins_home:/var/jenkins_home \
+  -v /d/Education/22.Jenkins:/workspace/JavaProject \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  jenkins-custom:lts-jdk21
+
 #!/bin/bash
 
 echo "========== BUILD STARTED =========="

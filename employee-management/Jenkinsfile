@@ -1,0 +1,27 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Build and Test') {
+            steps {
+                dir('employee-management') {
+                    echo 'Building Employee Management application...'
+
+                    sh 'chmod +x mvnw && ./mvnw clean verify'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build and tests completed successfully!'
+        }
+
+        failure {
+            echo 'Build or tests failed. Please check the console output.'
+        }
+    }
+}

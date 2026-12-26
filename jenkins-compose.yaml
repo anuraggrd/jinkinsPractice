@@ -1,0 +1,27 @@
+
+services:
+  jenkins:
+    image: jenkins-custom:lts-jdk21
+    container_name: jenkins
+    restart: unless-stopped
+    
+    environment:
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+      
+    ports:
+      - "8071:8080"
+      - "50000:50000"
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /d/Education/22.Jenkins:/workspace/JavaProject
+
+volumes:
+  jenkins_home:
+    external: true
+    name: jenkins_home
+

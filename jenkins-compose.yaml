@@ -1,13 +1,17 @@
 
 services:
   jenkins:
-    image: jenkins-custom:lts-jdk21
+    build:
+      context: .
+      dockerfile: Jenkins.Dockerfile
+
+    image: jenkins-custom:lts-jdk21-compose
     container_name: jenkins
     restart: unless-stopped
-    
+
     environment:
       TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
-      
+
     ports:
       - "8071:8080"
       - "50000:50000"
@@ -24,4 +28,3 @@ volumes:
   jenkins_home:
     external: true
     name: jenkins_home
-

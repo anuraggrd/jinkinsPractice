@@ -2,6 +2,20 @@
 pipeline {
     agent any
 
+    parameters {
+        choice(
+            name: 'DEPLOY_ACTION',
+            choices: ['DEPLOY', 'ROLLBACK'],
+            description: 'Choose normal deployment or rollback'
+        )
+
+        string(
+            name: 'ROLLBACK_TAG',
+            defaultValue: '',
+            description: 'Docker image tag for rollback (e.g. 1.1)'
+        )
+    }
+
     options {
         skipDefaultCheckout(true)
         timestamps()
@@ -15,14 +29,34 @@ pipeline {
                     def scmVars = checkout scm
 
                     env.GIT_COMMIT = scmVars.GIT_COMMIT
-                    env.IMAGE_TAG = "build-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
 
+                    if (params.DEPLOY_ACTION == 'DEPLOY') {
+                        env.IMAGE_TAG =
+                            "build-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
+                    } else {
+                        if (!params.ROLLBACK_TAG?.trim()) {
+                            error('ROLLBACK_TAG is required for rollback.')
+                        }
+
+                        if (!(params.ROLLBACK_TAG ==~ /[a-zA-Z0-9_.-]+/)) {
+                            error('Invalid Docker image tag.')
+                        }
+
+                        env.IMAGE_TAG = params.ROLLBACK_TAG.trim()
+                    }
+
+                    echo "Deployment Action: ${params.DEPLOY_ACTION}"
                     echo "Docker Image Tag: ${env.IMAGE_TAG}"
                 }
             }
         }
 
         stage('Build and Test') {
+            when {
+                expression {
+                    params.DEPLOY_ACTION == 'DEPLOY'
+                }
+            }
             steps {
                 dir('employee-management') {
                     echo 'Building and testing Employee Management application...'
@@ -32,15 +66,26 @@ pipeline {
         }
 
         stage('Docker Build') {
+            when {
+                expression {
+                    params.DEPLOY_ACTION == 'DEPLOY'
+                }
+            }
             steps {
                 dir('employee-management') {
                     echo "Building Docker image: ${env.IMAGE_TAG}"
+
                     sh 'docker build -t anuraggrd/employee-management:$IMAGE_TAG .'
                 }
             }
         }
 
         stage('Docker Push') {
+            when {
+                expression {
+                    params.DEPLOY_ACTION == 'DEPLOY'
+                }
+            }
             steps {
                 withCredentials([
                     usernamePassword(
@@ -53,6 +98,7 @@ pipeline {
                         set +x
 
                         export DOCKER_CONFIG=$(mktemp -d)
+
                         trap 'docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
 
                         echo "$DOCKERHUB_TOKEN" | docker login \
@@ -65,7 +111,7 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy / Rollback') {
             steps {
                 dir('employee-management') {
                     withCredentials([
@@ -82,9 +128,11 @@ pipeline {
                         sh '''
                             set +x
 
-                            export IMAGE_TAG="$IMAGE_TAG"
+                            echo "Deploying image: $IMAGE_TAG"
 
                             docker pull anuraggrd/employee-management:$IMAGE_TAG
+
+                            export IMAGE_TAG="$IMAGE_TAG"
 
                             docker compose up -d --no-build
 
@@ -98,7 +146,7 @@ pipeline {
 
     post {
         success {
-            echo "Application deployed successfully with image tag: ${env.IMAGE_TAG}"
+            echo "Successfully completed ${params.DEPLOY_ACTION} using image: ${env.IMAGE_TAG}"
         }
 
         failure {

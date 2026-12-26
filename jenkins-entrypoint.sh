@@ -15,5 +15,9 @@ if [ -S "$DOCKER_SOCKET" ]; then
     usermod -aG "$DOCKER_GROUP" jenkins
 fi
 
-exec /usr/bin/tini -- /usr/local/bin/jenkins.sh
+# Ensure Jenkins home belongs to Jenkins
+chown -R jenkins:jenkins /var/jenkins_home
 
+# Start Jenkins as the Jenkins user
+exec su -s /bin/bash jenkins -c \
+    "exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"

@@ -20,7 +20,7 @@ services:
       retries: 10
 
   app:
-    image: anuraggrd/employee-management:1.1
+    image: anuraggrd/employee-management:${IMAGE_TAG}
     container_name: employee-app
     environment:
       DB_URL: jdbc:mysql://mysql:3306/employee_db

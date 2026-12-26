@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -10,8 +11,14 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code from GitHub...'
-                checkout scm
+                script {
+                    def scmVars = checkout scm
+
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT
+                    env.IMAGE_TAG = "build-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
+
+                    echo "Docker Image Tag: ${env.IMAGE_TAG}"
+                }
             }
         }
 
@@ -27,8 +34,8 @@ pipeline {
         stage('Docker Build') {
             steps {
                 dir('employee-management') {
-                    echo 'Building Employee Management Docker image...'
-                    sh 'docker build -t anuraggrd/employee-management:1.1 .'
+                    echo "Building Docker image: ${env.IMAGE_TAG}"
+                    sh 'docker build -t anuraggrd/employee-management:$IMAGE_TAG .'
                 }
             }
         }
@@ -52,7 +59,7 @@ pipeline {
                             --username "$DOCKERHUB_USERNAME" \
                             --password-stdin
 
-                        docker push anuraggrd/employee-management:1.1
+                        docker push anuraggrd/employee-management:$IMAGE_TAG
                     '''
                 }
             }
@@ -75,7 +82,9 @@ pipeline {
                         sh '''
                             set +x
 
-                            docker pull anuraggrd/employee-management:1.1
+                            export IMAGE_TAG="$IMAGE_TAG"
+
+                            docker pull anuraggrd/employee-management:$IMAGE_TAG
 
                             docker compose up -d --no-build
 
@@ -89,7 +98,7 @@ pipeline {
 
     post {
         success {
-            echo 'Application built, tested, pushed and deployed successfully!'
+            echo "Application deployed successfully with image tag: ${env.IMAGE_TAG}"
         }
 
         failure {

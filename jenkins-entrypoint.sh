@@ -3,6 +3,7 @@ set -e
 
 DOCKER_SOCKET="/var/run/docker.sock"
 
+# Configure Docker socket access while running as root
 if [ -S "$DOCKER_SOCKET" ]; then
     DOCKER_GID=$(stat -c '%g' "$DOCKER_SOCKET")
 
@@ -15,9 +16,6 @@ if [ -S "$DOCKER_SOCKET" ]; then
     usermod -aG "$DOCKER_GROUP" jenkins
 fi
 
-# Ensure Jenkins home belongs to Jenkins
-chown -R jenkins:jenkins /var/jenkins_home
-
-# Start Jenkins as the Jenkins user
+# Start Jenkins using its original non-root user
 exec su -s /bin/bash jenkins -c \
     "exec /usr/bin/tini -- /usr/local/bin/jenkins.sh"

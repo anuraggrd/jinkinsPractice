@@ -74,7 +74,6 @@ pipeline {
             steps {
                 dir('employee-management') {
                     echo "Building Docker image: ${env.IMAGE_TAG}"
-
                     sh 'docker build -t anuraggrd/employee-management:$IMAGE_TAG .'
                 }
             }
@@ -142,11 +141,45 @@ pipeline {
                 }
             }
         }
+
+        stage('Application Health Check') {
+            steps {
+                script {
+                    echo 'Waiting for Spring Boot application to become healthy...'
+
+                    sh '''
+                        set +x
+
+                        HEALTH_URL="http://host.docker.internal:8080/actuator/health"
+                        MAX_RETRIES=30
+                        RETRY_INTERVAL=5
+
+                        for i in $(seq 1 $MAX_RETRIES); do
+
+                            RESPONSE=$(curl -fsS "$HEALTH_URL" 2>/dev/null || true)
+
+                            if echo "$RESPONSE" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'; then
+                                echo "Application is healthy!"
+                                echo "Health response: $RESPONSE"
+                                exit 0
+                            fi
+
+                            echo "Health check attempt $i/$MAX_RETRIES failed. Retrying in $RETRY_INTERVAL seconds..."
+                            sleep $RETRY_INTERVAL
+                        done
+
+                        echo "ERROR: Application did not become healthy within 150 seconds."
+                        exit 1
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
             echo "Successfully completed ${params.DEPLOY_ACTION} using image: ${env.IMAGE_TAG}"
+            echo 'Application health check passed!'
         }
 
         failure {

@@ -27,3 +27,6 @@ desktop.ini
 
 *.zip
 *[0-9].txt
+
+# Jenkins Docker secrets
+/.jenkins-secrets/

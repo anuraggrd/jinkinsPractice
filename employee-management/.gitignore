@@ -35,3 +35,8 @@ build/
 .env
 .env.*
 !.env.example
+
+# Docker secret files
+secrets/
+*.secret
+.jenkins-secrets/

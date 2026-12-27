@@ -12,13 +12,18 @@ pipeline {
         string(
             name: 'ROLLBACK_TAG',
             defaultValue: '',
-            description: 'Docker image tag for rollback (e.g. 1.1)'
+            description: 'Docker image tag for rollback'
         )
     }
 
     options {
         skipDefaultCheckout(true)
         timestamps()
+    }
+
+    environment {
+        IMAGE_REPOSITORY = 'anuraggrd/employee-management'
+        SECRETS_DIR = '/workspace/JavaProject/.jenkins-secrets'
     }
 
     stages {
@@ -53,13 +58,10 @@ pipeline {
 
         stage('Build and Test') {
             when {
-                expression {
-                    params.DEPLOY_ACTION == 'DEPLOY'
-                }
+                expression { params.DEPLOY_ACTION == 'DEPLOY' }
             }
             steps {
                 dir('employee-management') {
-                    echo 'Building and testing Employee Management application...'
                     sh 'chmod +x mvnw && ./mvnw clean verify'
                 }
             }
@@ -67,23 +69,18 @@ pipeline {
 
         stage('Docker Build') {
             when {
-                expression {
-                    params.DEPLOY_ACTION == 'DEPLOY'
-                }
+                expression { params.DEPLOY_ACTION == 'DEPLOY' }
             }
             steps {
                 dir('employee-management') {
-                    echo "Building Docker image: ${env.IMAGE_TAG}"
-                    sh 'docker build -t anuraggrd/employee-management:$IMAGE_TAG .'
+                    sh 'docker build -t $IMAGE_REPOSITORY:$IMAGE_TAG .'
                 }
             }
         }
 
         stage('Docker Push') {
             when {
-                expression {
-                    params.DEPLOY_ACTION == 'DEPLOY'
-                }
+                expression { params.DEPLOY_ACTION == 'DEPLOY' }
             }
             steps {
                 withCredentials([
@@ -95,16 +92,14 @@ pipeline {
                 ]) {
                     sh '''
                         set +x
-
                         export DOCKER_CONFIG=$(mktemp -d)
-
                         trap 'docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
 
                         echo "$DOCKERHUB_TOKEN" | docker login \
                             --username "$DOCKERHUB_USERNAME" \
                             --password-stdin
 
-                        docker push anuraggrd/employee-management:$IMAGE_TAG
+                        docker push "$IMAGE_REPOSITORY:$IMAGE_TAG"
                     '''
                 }
             }
@@ -126,12 +121,30 @@ pipeline {
                     ]) {
                         sh '''
                             set +x
+                            set -eu
+
+                            mkdir -p "$SECRETS_DIR"
+                            chmod 700 "$SECRETS_DIR"
+
+                            printf '%s' "$MYSQL_ROOT_PASSWORD" \
+                                > "$SECRETS_DIR/mysql_root_password"
+
+                            printf '%s' "$DB_USERNAME" \
+                                > "$SECRETS_DIR/db_username"
+
+                            printf '%s' "$DB_PASSWORD" \
+                                > "$SECRETS_DIR/db_password"
+
+                            chmod 600 "$SECRETS_DIR"/*
+
+                            export IMAGE_TAG
+                            export SECRETS_DIR
 
                             echo "Deploying image: $IMAGE_TAG"
 
-                            docker pull anuraggrd/employee-management:$IMAGE_TAG
+                            docker compose config --quiet
 
-                            export IMAGE_TAG="$IMAGE_TAG"
+                            docker pull "$IMAGE_REPOSITORY:$IMAGE_TAG"
 
                             docker compose up -d --no-build
 
@@ -144,34 +157,29 @@ pipeline {
 
         stage('Application Health Check') {
             steps {
-                script {
-                    echo 'Waiting for Spring Boot application to become healthy...'
+                sh '''
+                    set +x
 
-                    sh '''
-                        set +x
+                    HEALTH_URL="http://host.docker.internal:8080/actuator/health"
+                    MAX_RETRIES=30
+                    RETRY_INTERVAL=5
 
-                        HEALTH_URL="http://host.docker.internal:8080/actuator/health"
-                        MAX_RETRIES=30
-                        RETRY_INTERVAL=5
+                    for i in $(seq 1 "$MAX_RETRIES"); do
+                        RESPONSE=$(curl -fsS "$HEALTH_URL" 2>/dev/null || true)
 
-                        for i in $(seq 1 $MAX_RETRIES); do
+                        if echo "$RESPONSE" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'; then
+                            echo "Application is healthy!"
+                            echo "Health response: $RESPONSE"
+                            exit 0
+                        fi
 
-                            RESPONSE=$(curl -fsS "$HEALTH_URL" 2>/dev/null || true)
+                        echo "Health check attempt $i/$MAX_RETRIES failed."
+                        sleep "$RETRY_INTERVAL"
+                    done
 
-                            if echo "$RESPONSE" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'; then
-                                echo "Application is healthy!"
-                                echo "Health response: $RESPONSE"
-                                exit 0
-                            fi
-
-                            echo "Health check attempt $i/$MAX_RETRIES failed. Retrying in $RETRY_INTERVAL seconds..."
-                            sleep $RETRY_INTERVAL
-                        done
-
-                        echo "ERROR: Application did not become healthy within 150 seconds."
-                        exit 1
-                    '''
-                }
+                    echo "Application health check failed."
+                    exit 1
+                '''
             }
         }
     }

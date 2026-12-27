@@ -20,9 +20,10 @@ services:
       - "host.docker.internal:host-gateway"
 
     volumes:
-      - jenkins_home:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /d/Education/22.Jenkins:/workspace/JavaProject
+    - jenkins_home:/var/jenkins_home
+    - /var/run/docker.sock:/var/run/docker.sock
+    - /d/Education/22.Jenkins:/workspace/JavaProject
+    - /d/Education/22.Jenkins:/d/Education/22.Jenkins
 
 volumes:
   jenkins_home:

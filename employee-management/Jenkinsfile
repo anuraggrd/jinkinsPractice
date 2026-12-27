@@ -23,7 +23,7 @@ pipeline {
 
     environment {
         IMAGE_REPOSITORY = 'anuraggrd/employee-management'
-        SECRETS_DIR = '/workspace/JavaProject/.jenkins-secrets'
+        SECRETS_DIR = '/d/Education/22.Jenkins/.jenkins-secrets'
     }
 
     stages {

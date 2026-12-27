@@ -135,7 +135,7 @@ pipeline {
                             printf '%s' "$DB_PASSWORD" \
                                 > "$SECRETS_DIR/db_password"
 
-                            chmod 600 "$SECRETS_DIR"/*
+                            chmod 644 "$SECRETS_DIR"/*
 
                             export IMAGE_TAG
                             export SECRETS_DIR

@@ -1,0 +1,199 @@
+
+pipeline {
+	agent {
+		label 'java-docker-agent'
+	}
+
+    parameters {
+        choice(
+            name: 'DEPLOY_ACTION',
+            choices: ['DEPLOY', 'ROLLBACK'],
+            description: 'Choose normal deployment or rollback'
+        )
+
+        string(
+            name: 'ROLLBACK_TAG',
+            defaultValue: '',
+            description: 'Docker image tag for rollback'
+        )
+    }
+
+    options {
+        skipDefaultCheckout(true)
+        timestamps()
+    }
+
+    environment {
+        IMAGE_REPOSITORY = 'anuraggrd/employee-management'
+        SECRETS_DIR = '/d/Education/22.Jenkins/.jenkins-secrets'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                script {
+                    def scmVars = checkout scm
+
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT
+
+                    if (params.DEPLOY_ACTION == 'DEPLOY') {
+                        env.IMAGE_TAG =
+                            "build-${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
+                    } else {
+                        if (!params.ROLLBACK_TAG?.trim()) {
+                            error('ROLLBACK_TAG is required for rollback.')
+                        }
+
+                        if (!(params.ROLLBACK_TAG ==~ /[a-zA-Z0-9_.-]+/)) {
+                            error('Invalid Docker image tag.')
+                        }
+
+                        env.IMAGE_TAG = params.ROLLBACK_TAG.trim()
+                    }
+
+                    echo "Deployment Action: ${params.DEPLOY_ACTION}"
+                    echo "Docker Image Tag: ${env.IMAGE_TAG}"
+                }
+            }
+        }
+
+        stage('Build and Test') {
+            when {
+                expression { params.DEPLOY_ACTION == 'DEPLOY' }
+            }
+            steps {
+                dir('employee-management') {
+                    sh 'chmod +x mvnw && ./mvnw clean verify'
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            when {
+                expression { params.DEPLOY_ACTION == 'DEPLOY' }
+            }
+            steps {
+                dir('employee-management') {
+                    sh 'docker build -t $IMAGE_REPOSITORY:$IMAGE_TAG .'
+                }
+            }
+        }
+
+        stage('Docker Push') {
+            when {
+                expression { params.DEPLOY_ACTION == 'DEPLOY' }
+            }
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        set +x
+                        export DOCKER_CONFIG=$(mktemp -d)
+                        trap 'docker logout >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            --username "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
+                        docker push "$IMAGE_REPOSITORY:$IMAGE_TAG"
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy / Rollback') {
+            steps {
+                dir('employee-management') {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'employee-db-credentials',
+                            usernameVariable: 'DB_USERNAME',
+                            passwordVariable: 'DB_PASSWORD'
+                        ),
+                        string(
+                            credentialsId: 'mysql-root-password',
+                            variable: 'MYSQL_ROOT_PASSWORD'
+                        )
+                    ]) {
+                        sh '''
+                            set +x
+                            set -eu
+
+                            mkdir -p "$SECRETS_DIR"
+                            chmod 700 "$SECRETS_DIR"
+
+                            printf '%s' "$MYSQL_ROOT_PASSWORD" \
+                                > "$SECRETS_DIR/mysql_root_password"
+
+                            printf '%s' "$DB_USERNAME" \
+                                > "$SECRETS_DIR/db_username"
+
+                            printf '%s' "$DB_PASSWORD" \
+                                > "$SECRETS_DIR/db_password"
+
+                            chmod 644 "$SECRETS_DIR"/*
+
+                            export IMAGE_TAG
+                            export SECRETS_DIR
+
+                            echo "Deploying image: $IMAGE_TAG"
+
+                            docker compose config --quiet
+
+                            docker pull "$IMAGE_REPOSITORY:$IMAGE_TAG"
+
+                            docker compose up -d --no-build
+
+                            docker compose ps
+                        '''
+                    }
+                }
+            }
+        }
+
+        stage('Application Health Check') {
+            steps {
+                sh '''
+                    set +x
+
+                    HEALTH_URL="http://host.docker.internal:8080/actuator/health"
+                    MAX_RETRIES=30
+                    RETRY_INTERVAL=5
+
+                    for i in $(seq 1 "$MAX_RETRIES"); do
+                        RESPONSE=$(curl -fsS "$HEALTH_URL" 2>/dev/null || true)
+
+                        if echo "$RESPONSE" | grep -Eq '"status"[[:space:]]*:[[:space:]]*"UP"'; then
+                            echo "Application is healthy!"
+                            echo "Health response: $RESPONSE"
+                            exit 0
+                        fi
+
+                        echo "Health check attempt $i/$MAX_RETRIES failed."
+                        sleep "$RETRY_INTERVAL"
+                    done
+
+                    echo "Application health check failed."
+                    exit 1
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Successfully completed ${params.DEPLOY_ACTION} using image: ${env.IMAGE_TAG}"
+            echo 'Application health check passed!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Please check the console output.'
+        }
+    }
+}

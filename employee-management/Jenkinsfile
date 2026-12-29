@@ -70,22 +70,26 @@ pipeline {
         // 2. BUILD AND TEST
         // --------------------------------
 
-        stage('Build and Test') {
-            when {
-                expression {
-                    params.DEPLOY_ACTION == 'DEPLOY'
-                }
-            }
-
-            steps {
-                script {
-                    buildApp(
-                        'employee-management',
-                        './mvnw clean verify'
-                    )
-                }
-            }
-        }
+			stage('Build and Test') {
+				when {
+					expression {
+						params.DEPLOY_ACTION == 'DEPLOY'
+					}
+				}
+			
+				steps {
+					script {
+						withEnv([
+							'TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal'
+						]) {
+							buildApp(
+								'employee-management',
+								'./mvnw clean verify'
+							)
+						}
+					}
+				}
+			}
 
         // --------------------------------
         // 3. DOCKER BUILD

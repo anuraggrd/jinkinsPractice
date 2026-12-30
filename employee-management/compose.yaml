@@ -53,13 +53,13 @@ services:
 
 secrets:
   mysql_root_password:
-    file: ${SECRETS_DIR:?SECRETS_DIR is required}/mysql_root_password
+    environment: MYSQL_ROOT_PASSWORD
 
   db_username:
-    file: ${SECRETS_DIR:?SECRETS_DIR is required}/db_username
+    environment: DB_USERNAME
 
   db_password:
-    file: ${SECRETS_DIR:?SECRETS_DIR is required}/db_password
+    environment: DB_PASSWORD
 
 volumes:
   mysql_data:

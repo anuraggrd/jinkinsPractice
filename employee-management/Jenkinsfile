@@ -171,55 +171,42 @@ pipeline {
         // 5. DEPLOY / ROLLBACK
         // --------------------------------
 
-        stage('Deploy / Rollback') {
-            steps {
-                script {
+        
+		stage('Deploy / Rollback') {
+			steps {
+				script {
+					dir('employee-management') {
+		
+						withCredentials([
+							usernamePassword(
+								credentialsId: 'employee-db-credentials',
+								usernameVariable: 'DB_USERNAME',
+								passwordVariable: 'DB_PASSWORD'
+							),
+		
+							string(
+								credentialsId: 'mysql-root-password',
+								variable: 'MYSQL_ROOT_PASSWORD'
+							)
+						]) {
+		
+							sh '''
+								set +x
+								set -eu
+		
+								echo "Preparing deployment for image: $IMAGE_TAG"
+							'''
+		
+							deployApp(
+								env.IMAGE_REPOSITORY,
+								env.IMAGE_TAG
+							)
+						}
+					}
+				}
+			}
+		}
 
-                    dir('employee-management') {
-
-                        withCredentials([
-                            usernamePassword(
-                                credentialsId: 'employee-db-credentials',
-                                usernameVariable: 'DB_USERNAME',
-                                passwordVariable: 'DB_PASSWORD'
-                            ),
-
-                            string(
-                                credentialsId: 'mysql-root-password',
-                                variable: 'MYSQL_ROOT_PASSWORD'
-                            )
-                        ]) {
-
-                            sh '''
-                                set +x
-                                set -eu
-
-                                mkdir -p "$SECRETS_DIR"
-                                chmod 700 "$SECRETS_DIR"
-
-                                printf '%s' "$MYSQL_ROOT_PASSWORD" \
-                                    > "$SECRETS_DIR/mysql_root_password"
-
-                                printf '%s' "$DB_USERNAME" \
-                                    > "$SECRETS_DIR/db_username"
-
-                                printf '%s' "$DB_PASSWORD" \
-                                    > "$SECRETS_DIR/db_password"
-
-                                chmod 644 "$SECRETS_DIR"/*
-
-                                echo "Preparing deployment for image: $IMAGE_TAG"
-                            '''
-
-                            deployApp(
-                                env.IMAGE_REPOSITORY,
-                                env.IMAGE_TAG
-                            )
-                        }
-                    }
-                }
-            }
-        }
 
         // --------------------------------
         // 6. APPLICATION HEALTH CHECK
